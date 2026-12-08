@@ -41,7 +41,7 @@ cp .env.example .env.local
 npm run dev                                            # http://localhost:3000
 ```
 
-Run the tests: `cd backend && pytest`. Check the frontend: `cd frontend && npm run lint && npm run build`.
+Run the tests: `cd backend && pytest`. Check the frontend: `cd frontend && npm run lint && npm run typecheck && npm run build`.
 With both servers running, `bash scripts/smoke.sh` checks real links and messages end to end. GitHub Actions runs
 all three on every push.
 
