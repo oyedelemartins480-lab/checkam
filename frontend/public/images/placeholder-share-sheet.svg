@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 640" role="img" aria-label="Placeholder phone showing a share menu with Checkam">
+  <!-- PLACEHOLDER: replace with a real screenshot of the Android share menu showing Checkam. -->
+  <rect x="6" y="6" width="308" height="628" rx="44" fill="#14213d"/>
+  <rect x="18" y="18" width="284" height="604" rx="34" fill="#f6f7fb"/>
+  <rect x="130" y="30" width="60" height="8" rx="4" fill="#14213d" opacity=".9"/>
+  <text x="40" y="84" font-family="Arial, sans-serif" font-size="13" fill="#4a5672">GTB-Alert</text>
+  <rect x="34" y="94" width="230" height="96" rx="20" fill="#e9ecf4"/>
+  <text font-family="Arial, sans-serif" font-size="13" fill="#14213d">
+    <tspan x="50" y="122">Your BVN has been suspended.</tspan>
+    <tspan x="50" y="142">Update within 24 hours:</tspan>
+    <tspan x="50" y="162" fill="#2340d9">gtbank-bvn-update.top/login</tspan>
+  </text>
+  <rect x="18" y="300" width="284" height="322" rx="28" fill="#ffffff"/>
+  <rect x="140" y="314" width="40" height="5" rx="2.5" fill="#dde1ec"/>
+  <text x="40" y="352" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#14213d">Share with</text>
+  <g font-family="Arial, sans-serif" font-size="11" fill="#4a5672" text-anchor="middle">
+    <rect x="40" y="374" width="52" height="52" rx="16" fill="#2340d9"/>
+    <path d="M54 400l8 8 16-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="66" y="444" fill="#14213d" font-weight="700">Checkam</text>
+    <rect x="106" y="374" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="132" y="444">Messages</text>
+    <rect x="172" y="374" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="198" y="444">WhatsApp</text>
+    <rect x="238" y="374" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="264" y="444">Gmail</text>
+    <rect x="40" y="470" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="66" y="540">Telegram</text>
+    <rect x="106" y="470" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="132" y="540">Copy</text>
+    <rect x="172" y="470" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="198" y="540">Drive</text>
+    <rect x="238" y="470" width="52" height="52" rx="16" fill="#dde1ec"/>
+    <text x="264" y="540">More</text>
+  </g>
+  <rect x="34" y="368" width="64" height="86" rx="18" fill="none" stroke="#2340d9" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,26 @@
+# Render blueprint for the API (free web service). The web app deploys to Vercel separately.
+services:
+  - type: web
+    name: checkam-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --timeout-keep-alive 30
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: HASH_SALT
+        generateValue: true
+      - key: GOOGLE_SAFE_BROWSING_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: API_KEYS
+        sync: false

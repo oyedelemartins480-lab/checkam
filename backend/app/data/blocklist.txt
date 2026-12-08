@@ -1,0 +1,6 @@
+# Checkam's own Nigerian scam list (layer 1). One domain per line.
+# Confirmed community reports are added to the database automatically; this file is the seed.
+# The entries below are EXAMPLES used by tests - replace with real confirmed scam domains.
+gtbank-verify-account.xyz
+cbn-grant-portal.top
+nin-update-portal.click

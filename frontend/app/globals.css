@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
+/* Checkam tokens
+   ink    - text and primary buttons (deep indigo, not black)
+   paper  - page background (cool off-white)
+   cobalt - links and actions
+   safe / warn / danger - verdict colours; each colour means exactly one thing */
+@theme {
+  --color-ink: #14213d;
+  --color-ink-soft: #4a5672;
+  --color-paper: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-line: #dde1ec;
+  --color-bubble: #e9ecf4;
+  --color-cobalt: #2340d9;
+  --color-cobalt-deep: #1a2fa3;
+  --color-safe: #1e8e5a;
+  --color-safe-tint: #e3f4ec;
+  --color-warn: #c98a0b;
+  --color-warn-tint: #fdf3dc;
+  --color-danger: #d62839;
+  --color-danger-tint: #fde6e8;
+
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-size: 1.0625rem; /* 17px - readable for older eyes on small phones */
+  line-height: 1.55;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* The one orchestrated motion: the verdict band unrolls from the top when a result arrives. */
+@keyframes verdict-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.verdict-in { animation: verdict-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.typing span { animation: pulse-dot 1.2s infinite both; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-in, .typing span { animation: none; }
+}

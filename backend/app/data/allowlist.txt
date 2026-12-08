@@ -1,0 +1,29 @@
+# Popular legitimate domains. Never flagged by heuristics or ML (a threat-list hit still wins).
+# One registered domain per line. Official brand domains from brands.json are added automatically.
+google.com
+youtube.com
+gmail.com
+wikipedia.org
+x.com
+twitter.com
+instagram.com
+tiktok.com
+linkedin.com
+github.com
+microsoft.com
+apple.com
+amazon.com
+jumia.com.ng
+konga.com
+nairaland.com
+punchng.com
+vanguardngr.com
+premiumtimesng.com
+thecable.ng
+channelstv.com
+techcabal.com
+techpoint.africa
+unilag.edu.ng
+ui.edu.ng
+oauife.edu.ng
+lasu.edu.ng
