@@ -112,15 +112,19 @@ def init_db() -> None:
             cur.execute("PRAGMA synchronous=NORMAL")
             cur.close()
     _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
-    Base.metadata.create_all(_engine)
-    if not is_sqlite:
+    if is_sqlite:
+        Base.metadata.create_all(_engine)
+        return
+    with _engine.begin() as c:
+        # Several copies can start at the same moment: take turns, so only one creates the tables.
+        c.execute(text("select pg_advisory_xact_lock(7263001)"))
+        Base.metadata.create_all(c)
         # Supabase publishes every table in `public` through its own API. Row level security with no
         # policies closes that door; this app connects as the table owner, so it is unaffected.
-        with _engine.begin() as c:
-            for t in Base.metadata.sorted_tables:
-                off = c.scalar(text("select not relrowsecurity from pg_class where oid = to_regclass(:t)"), {"t": t.name})
-                if off:
-                    c.execute(text(f'alter table "{t.name}" enable row level security'))
+        for t in Base.metadata.sorted_tables:
+            off = c.scalar(text("select not relrowsecurity from pg_class where oid = to_regclass(:t)"), {"t": t.name})
+            if off:
+                c.execute(text(f'alter table "{t.name}" enable row level security'))
 
 
 def get_session():
