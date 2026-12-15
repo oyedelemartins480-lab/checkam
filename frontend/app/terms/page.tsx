@@ -22,7 +22,7 @@ export default function Terms() {
             <p className="mt-2">{p}</p>
           </section>
         ))}
-        <p className="text-sm text-ink-soft">Draft for review by a lawyer before launch. Last updated November 2026.</p>
+        <p className="text-sm text-ink-soft">Checkam is an early version. Last updated December 2026.</p>
       </div>
     </div>
   );

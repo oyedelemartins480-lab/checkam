@@ -69,14 +69,15 @@ skip them entirely.
 - [ ] **Set strong `ADMIN_TOKEN` and `HASH_SALT`** values.
 - [ ] **Have a lawyer review** `/privacy` and `/terms`, and register the business with CAC.
 - [ ] **Test the warning screen with 10 real parents.**
-- [ ] Replace `frontend/public/images/placeholder-share-sheet.svg` with a real screenshot, and
-      `hello@checkam.ng` with your real email.
+- [ ] Replace `frontend/public/images/share-sheet.svg` with a real screenshot, and set
+      `NEXT_PUBLIC_CONTACT_EMAIL` (web) and `CONTACT_EMAIL` (API) if your contact address changes.
 
 ## Deploy (free tiers)
 
-- **API:** Render. Push the repo and create a Blueprint from `render.yaml`, then set `DATABASE_URL`
-  (Supabase Postgres) and `CORS_ORIGINS` (your Vercel URL).
-- **Web app:** Vercel. Import the repo, set the root directory to `frontend`, and add `NEXT_PUBLIC_API_URL`.
+- **API:** Vercel. Import the repo, set the root directory to `backend`, and add `CORS_ORIGINS` (the web app's
+  address) and `DATABASE_URL` (Supabase Postgres). Without a database, checks work but reports, appeals and
+  trends stay closed. Render also works, using `render.yaml`.
+- **Web app:** Vercel. Import the repo again, set the root directory to `frontend`, and add `NEXT_PUBLIC_API_URL`.
 - Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Docs

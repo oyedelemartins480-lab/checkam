@@ -67,14 +67,14 @@ export default function Home() {
           </div>
           <figure className="mx-auto w-full max-w-[18rem]">
             <Image
-              src="/images/placeholder-share-sheet.svg"
-              alt="Phone screen showing the share menu with Checkam as an option"
+              src="/images/share-sheet.svg"
+              alt="Illustration of a phone share menu with Checkam as an option"
               width={320}
               height={640}
               className="h-auto w-full"
               priority={false}
             />
-            <figcaption className="mt-2 text-center text-sm text-ink-soft">Placeholder. Swap in a real screenshot.</figcaption>
+            <figcaption className="mt-2 text-center text-sm text-ink-soft">How Checkam appears when you share a message.</figcaption>
           </figure>
         </div>
       </section>

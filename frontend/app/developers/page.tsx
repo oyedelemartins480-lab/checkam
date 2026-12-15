@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
 import { API_URL } from "@/lib/api";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Checkam API" };
 
@@ -77,7 +78,7 @@ export default function Developers() {
             </li>
           </ul>
           <p className="mt-4">
-            To get a key, email <a href="mailto:hello@checkam.ng" className="font-bold text-cobalt underline underline-offset-4">hello@checkam.ng</a> with your company name and expected volume.
+            To get a key, email <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-cobalt underline underline-offset-4">{CONTACT_EMAIL}</a> with your company name and expected volume.
           </p>
         </section>
       </div>

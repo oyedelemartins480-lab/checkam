@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "python -m scripts.refresh_feeds || echo 'Feeds unavailable, continuing without them'"
+}

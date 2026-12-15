@@ -3,10 +3,21 @@
 ## 1. Database: Supabase
 1. Create a project at supabase.com.
 2. In Project Settings > Database, copy the connection string.
-3. Change the start from `postgresql://` to `postgresql+psycopg://`. That's your `DATABASE_URL`.
+3. That's your `DATABASE_URL`. Paste it as it is.
    Tables are created automatically on first start.
 
-## 2. API: Render
+## 2. API: Vercel
+1. On vercel.com, go to Add New > Project, import the repo, and set Root Directory to `backend`.
+2. Set the environment variables:
+   - `CORS_ORIGINS`: the web app's address, e.g. `https://checkam.vercel.app`
+   - `DATABASE_URL`: from step 1. On Vercel, use Supabase's "Transaction pooler" string.
+   - `ADMIN_TOKEN` and `HASH_SALT`: two long random strings
+   - optional: `GOOGLE_SAFE_BROWSING_KEY`, `OPENROUTER_API_KEY`, `API_KEYS`, `CONTACT_EMAIL`
+3. Deploy, then open `https://YOUR-API.vercel.app/v1/meta`. `reports_open` turns `true` once the database is connected.
+
+Scam feeds are downloaded at each build, so redeploy to refresh them.
+
+## 2b. Or on Render
 1. Push this repo to GitHub.
 2. On render.com, go to New > Blueprint and pick the repo. It reads `render.yaml`.
 3. Set the environment variables:
@@ -30,7 +41,7 @@ startup too, or store feed entries in the database once you outgrow this.
 ## 4. Web app: Vercel
 1. On vercel.com, go to Add New > Project and import the repo.
 2. Set Root Directory to `frontend`.
-3. Add the environment variable `NEXT_PUBLIC_API_URL=https://YOUR-API.onrender.com`.
+3. Add the environment variable `NEXT_PUBLIC_API_URL=https://YOUR-API-ADDRESS`.
 4. Deploy. Then add the Vercel URL to the API's `CORS_ORIGINS`.
 
 ## 5. Custom domain (later)

@@ -4,7 +4,7 @@ Privacy: check logs keep only the domain, a hash of the URL without its query st
 the verdict - never the full message, the query string, or the user's IP address."""
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Integer, String, Text, create_engine, event, select
+from sqlalchemy import DateTime, Integer, String, Text, create_engine, event, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from .config import get_settings
@@ -92,7 +92,14 @@ def init_db() -> None:
     global _engine, _SessionLocal
     url = get_settings().database_url
     is_sqlite = url.startswith("sqlite")
-    kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if is_sqlite else {"pool_pre_ping": True, "pool_size": 10, "max_overflow": 20}
+    if is_sqlite:
+        kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}}
+    else:
+        # Serverless hosts run many small copies, so each keeps few connections.
+        # prepare_threshold=None: Supabase's connection pooler doesn't support prepared statements.
+        size = (2, 3) if get_settings().temporary_disk else (10, 20)
+        kwargs = {"pool_pre_ping": True, "pool_size": size[0], "max_overflow": size[1],
+                  "connect_args": {"prepare_threshold": None}}
     _engine = create_engine(url, **kwargs)
     if is_sqlite:
         # Write-ahead logging lets reads continue during a write; busy_timeout makes a second writer
@@ -106,6 +113,14 @@ def init_db() -> None:
             cur.close()
     _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
     Base.metadata.create_all(_engine)
+    if not is_sqlite:
+        # Supabase publishes every table in `public` through its own API. Row level security with no
+        # policies closes that door; this app connects as the table owner, so it is unaffected.
+        with _engine.begin() as c:
+            for t in Base.metadata.sorted_tables:
+                off = c.scalar(text("select not relrowsecurity from pg_class where oid = to_regclass(:t)"), {"t": t.name})
+                if off:
+                    c.execute(text(f'alter table "{t.name}" enable row level security'))
 
 
 def get_session():

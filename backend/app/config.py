@@ -1,6 +1,9 @@
 """App settings, read from environment variables (or a .env file)."""
+import os
+import secrets
 from functools import lru_cache
 
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +15,12 @@ class Settings(BaseSettings):
 
     # Database: SQLite locally, Postgres (Supabase) in production.
     database_url: str = "sqlite:///./checkam.db"
+
+    # True on hosts whose disk is wiped between runs (Vercel sets VERCEL=1).
+    temporary_disk: bool = Field(default_factory=lambda: bool(os.getenv("VERCEL")))
+
+    # Shown when a form can't take submissions yet.
+    contact_email: str = "oyedelemartins65@gmail.com"
 
     # CORS: the web app's origin(s), comma separated.
     cors_origins: str = "http://localhost:3000"
@@ -39,6 +48,25 @@ class Settings(BaseSettings):
 
     # Expert guardrail: don't name specific banks on the public Trends page until they've been warned.
     trends_show_brand_names: bool = False
+
+    @model_validator(mode="after")
+    def _prepare(self):
+        url = self.database_url.strip()
+        # Accept connection strings exactly as Supabase shows them.
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                url = "postgresql+psycopg://" + url[len(prefix):]
+        if self.temporary_disk and (not url or url.startswith("sqlite")):
+            url = "sqlite:////tmp/checkam.db"  # the only writable folder
+        self.database_url = url
+        if self.hash_salt in ("", "change-me-too"):
+            self.hash_salt = secrets.token_hex(16)  # never hash IPs with a publicly known salt
+        return self
+
+    @property
+    def keeps_data(self) -> bool:
+        """False when reports, appeals and counts would be lost at the next restart."""
+        return not (self.temporary_disk and self.database_url.startswith("sqlite"))
 
     @property
     def cors_origin_list(self) -> list[str]:

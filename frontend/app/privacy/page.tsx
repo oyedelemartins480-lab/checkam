@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -19,7 +20,7 @@ const SECTIONS: [string, string[]][] = [
     "If AI explanations are switched on, the warning signs and a short part of the message are sent to an AI provider to write the explanation. Nothing that identifies you is sent.",
   ]],
   ["Your rights", [
-    "Under the Nigeria Data Protection Act 2023 you can ask what we hold about you and ask us to delete it. Email hello@checkam.ng.",
+    `Under the Nigeria Data Protection Act 2023 you can ask what we hold about you and ask us to delete it. Email ${CONTACT_EMAIL}.`,
   ]],
 ];
 
@@ -36,7 +37,7 @@ export default function Privacy() {
             <ul className="mt-3 list-disc space-y-2 pl-6">{items.map((i) => <li key={i}>{i}</li>)}</ul>
           </section>
         ))}
-        <p className="text-sm text-ink-soft">Draft for review by a lawyer before launch. Last updated November 2026.</p>
+        <p className="text-sm text-ink-soft">Checkam is an early version. Last updated December 2026.</p>
       </div>
     </div>
   );

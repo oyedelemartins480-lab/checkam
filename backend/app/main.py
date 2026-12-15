@@ -72,6 +72,13 @@ def rate_limit(request: Request, x_api_key: str | None = Header(None)) -> str:
     return source
 
 
+def needs_database() -> None:
+    """Don't accept, or publish, anything that would be lost at the next restart."""
+    if not settings.keeps_data:
+        raise HTTPException(503, "This part of Checkam isn't open yet. Link and message checks work as normal. "
+                                 f"Need help? Email {settings.contact_email}.")
+
+
 def websites_in(text: str) -> set[str]:
     """Both the registered domain and the 'website' key for every link in a piece of text."""
     out = set()
@@ -105,6 +112,7 @@ def meta():
             "ai_explainer": bool(settings.openrouter_api_key),
             "network_checks": settings.enable_network_checks,
         },
+        "reports_open": settings.keeps_data,
         "languages": ["en", "pcm"],
     }
 
@@ -138,7 +146,7 @@ def _brand_from_reasons(p) -> str | None:
     return b.name if b else None
 
 
-@app.post("/v1/report", response_model=ReportResponse)
+@app.post("/v1/report", response_model=ReportResponse, dependencies=[Depends(needs_database)])
 def report(body: ReportRequest, request: Request, session: Session = Depends(db.get_session)):
     reporter = salted(client_ip(request))
     if not limiter.allow(f"report:{reporter}", 10):
@@ -153,7 +161,7 @@ def report(body: ReportRequest, request: Request, session: Session = Depends(db.
                           message="Thanks! A reviewer will check it. Confirmed scams protect everyone who checks after you.")
 
 
-@app.post("/v1/appeal")
+@app.post("/v1/appeal", dependencies=[Depends(needs_database)])
 def appeal(body: AppealRequest, request: Request, session: Session = Depends(db.get_session)):
     if not limiter.allow(f"appeal:{salted(client_ip(request))}", 5):
         raise HTTPException(429, "Too many appeals. Please try again later.")
@@ -163,7 +171,7 @@ def appeal(body: AppealRequest, request: Request, session: Session = Depends(db.
     return {"id": a.id, "status": "pending", "message": "Received. We review appeals within 48 hours."}
 
 
-@app.get("/v1/trends", response_model=TrendsResponse)
+@app.get("/v1/trends", response_model=TrendsResponse, dependencies=[Depends(needs_database)])
 def trends(days: int = Query(30, ge=1, le=365), session: Session = Depends(db.get_session)):
     """Aggregated counts only - no individual links, messages or numbers are ever published."""
     since = datetime.now(timezone.utc) - timedelta(days=days)
