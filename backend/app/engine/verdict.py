@@ -207,7 +207,8 @@ async def check_link(client: httpx.AsyncClient, raw: str, db_blocked: set[str],
                     break
         prob = ml.probability(final)
         ml_sig = ml.ml_signal(prob)
-        if ml_sig:
+        # The address ending is already an input to the model, so it doesn't count as separate evidence.
+        if ml_sig and not (ml.needs_support() and all(s.code == "risky_tld" for s in signals)):
             signals.append(ml_sig)
 
     if hit:

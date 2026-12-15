@@ -30,6 +30,13 @@ def model_info() -> dict:
     return {"loaded": b is not None, **({k: b[k] for k in ("version", "trained_on", "metrics")} if b else {})}
 
 
+def needs_support() -> bool:
+    """True while the model has only seen synthetic seed data. It then rates almost any .live, .shop or .xyz
+    website as a scam, so it may only back up other evidence. Retraining on real data lifts this."""
+    b = _load()
+    return b is not None and b.get("trained_on") == ["seed_urls.csv"]
+
+
 def probability(p: ParsedUrl) -> float | None:
     """Probability (0-1) that the URL is phishing, or None if no model is loaded."""
     b = _load()

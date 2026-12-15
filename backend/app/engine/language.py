@@ -7,6 +7,7 @@ _RULES: list[tuple[str, re.Pattern, float, str, str, str | None]] = [
     ("asks_secrets",
      re.compile(r"(send|share|give|confirm|provide|enter|verify|update|tell|drop|forward).{0,40}"
                 r"\b(otp|pin|password|bvn|nin|cvv|card details|card number|token|code (we|i) sent)\b"
+                r"|\b(submit|reply with|type|input|fill in)\b.{0,40}\b(otp|pin|password|cvv|card details|card number)\b"
                 r"|\b(otp|pin|bvn|cvv|token)\b.{0,30}(send|share|give|confirm|provide|tell)", re.I),
      60, "It asks for your OTP, PIN, BVN or card details. Banks never ask for these.",
      "E dey ask for your OTP, PIN, BVN or card details. Bank no dey ever ask for dis ones.", "bvn_nin"),
@@ -60,9 +61,22 @@ _RULES: list[tuple[str, re.Pattern, float, str, str, str | None]] = [
 ]
 
 
+# "Do not share your OTP with anyone" is what real banks write. Set it aside before looking for requests,
+# unless it carves out an exception ("...except our agent"), which is a scammer's trick.
+_SAFETY_ADVICE = re.compile(
+    r"\b(do not|don'?t|don’t|never|no one should|please avoid)\s+(ever\s+)?"
+    r"(share|give|send|disclose|reveal|tell|forward|provide)\b(?P<rest>[^.!?,;\n]*)", re.I)
+_EXCEPTION = re.compile(r"\b(except|unless|apart from|other than|but)\b", re.I)
+
+
+def _without_safety_advice(text: str) -> str:
+    return _SAFETY_ADVICE.sub(lambda m: m.group(0) if _EXCEPTION.search(m.group("rest")) else " ", text)
+
+
 def message_signals(text: str) -> list[Signal]:
     out = []
+    text = _without_safety_advice(text or "")
     for code, pattern, weight, en, pcm, stype in _RULES:
-        if pattern.search(text or ""):
+        if pattern.search(text):
             out.append(Signal(code, weight, en, pcm, "language", scam_type=stype))
     return out
