@@ -27,3 +27,5 @@ unilag.edu.ng
 ui.edu.ng
 oauife.edu.ng
 lasu.edu.ng
+# Checkam's own home
+wmars.live

@@ -49,3 +49,20 @@ def test_strange_registry_replies(body):
 def test_registration_dates(when):
     body = {"events": [{"eventAction": "registration", "eventDate": when}]}
     assert run(lambda c: network.domain_age_days(c, "a.top"), httpx.Response(200, json=body)) > 365
+
+
+def test_new_honest_website_is_at_most_suspicious(monkeypatch):
+    """A days-old .shop site deserves caution, not a "dangerous" label."""
+    from app.engine import verdict
+    from app.engine.store import MemoryStore
+
+    async def five_days(*_):
+        return 5
+
+    async def page(_, url):
+        return network.PageInfo(final_url=url, fetched=True, title="Ada's Kitchen")
+    monkeypatch.setattr(network, "domain_age_days", five_days)
+    monkeypatch.setattr(network, "inspect", page)
+    fresh = run(lambda c: verdict.check_link(c, "https://adaskitchen.shop", set(), MemoryStore()), httpx.Response(200))
+    scam = run(lambda c: verdict.check_link(c, "https://gtbank-verify.shop/login", set(), MemoryStore()), httpx.Response(200))
+    assert fresh.verdict == "suspicious" and scam.verdict == "dangerous"

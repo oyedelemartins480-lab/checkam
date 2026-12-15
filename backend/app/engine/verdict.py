@@ -25,6 +25,9 @@ from .urls import ParsedUrl, extract_urls, parse
 DANGEROUS_AT = 70
 SUSPICIOUS_AT = 35
 
+# True of plenty of honest small websites, so they don't count as evidence that backs up the model.
+WEAK_CONTEXT = {"risky_tld", "new_domain", "young_domain", "hyphens"}
+
 SCAM_TYPE_LABELS = {
     "en": {
         "bank_impersonation": "Fake bank or fintech", "bvn_nin": "BVN / NIN / OTP theft",
@@ -207,8 +210,7 @@ async def check_link(client: httpx.AsyncClient, raw: str, db_blocked: set[str],
                     break
         prob = ml.probability(final)
         ml_sig = ml.ml_signal(prob)
-        # The address ending is already an input to the model, so it doesn't count as separate evidence.
-        if ml_sig and not (ml.needs_support() and all(s.code == "risky_tld" for s in signals)):
+        if ml_sig and not (ml.needs_support() and all(s.code in WEAK_CONTEXT for s in signals)):
             signals.append(ml_sig)
 
     if hit:
