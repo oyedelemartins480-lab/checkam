@@ -6,7 +6,7 @@ see `app/engine/features.py`). It is about 0.5 MB and predicts in about a millis
 
 ## What ships today
 
-`model.joblib` is trained on `seed_urls.csv`, a **synthetic** dataset made by `make_seed.py` from
+`model.json` is trained on `seed_urls.csv`, a **synthetic** dataset made by `make_seed.py` from
 Nigerian scam patterns and real legitimate domains. Its test scores look near-perfect only because
 synthetic data is easy. Don't quote them. Retrain on real data before launch.
 

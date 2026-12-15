@@ -4,8 +4,4 @@ httpx==0.28.1
 pydantic-settings==2.16.3
 SQLAlchemy==2.1.9
 psycopg[binary]>=3.2      # Postgres driver (production). Not needed for local SQLite.
-scikit-learn==1.9.1
-joblib==1.6.0
-numpy==2.5.3
 tldextract==5.4.0
-pytest==9.1.1

@@ -30,7 +30,7 @@ You need Python 3.11+ and Node 20+.
 # 1. API
 cd backend
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env
 uvicorn app.main:app --reload --port 8000              # http://localhost:8000/docs
 

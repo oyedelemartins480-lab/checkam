@@ -1,16 +1,19 @@
-"""Layer 3: the small ML model. Loads ml/model.joblib (trained by ml/train.py)."""
+"""Layer 3: the small ML model. Loads ml/model.json (trained and exported by ml/train.py).
+
+The decision trees are plain data and are walked here in pure Python, so the API doesn't need
+scikit-learn, scipy or numpy. That keeps it small and quick to start on serverless hosts."""
+import json
 import logging
+import math
 from functools import lru_cache
 from pathlib import Path
-
-import joblib
 
 from .features import FEATURE_NAMES, url_features
 from .signals import Signal
 from .urls import ParsedUrl
 
 log = logging.getLogger(__name__)
-MODEL_PATH = Path(__file__).resolve().parents[2] / "ml" / "model.joblib"
+MODEL_PATH = Path(__file__).resolve().parents[2] / "ml" / "model.json"
 
 
 @lru_cache
@@ -18,7 +21,7 @@ def _load():
     if not MODEL_PATH.exists():
         log.warning("ML model not found at %s - run `python -m ml.train`. Layer 3 disabled.", MODEL_PATH)
         return None
-    bundle = joblib.load(MODEL_PATH)
+    bundle = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
     if bundle.get("features") != FEATURE_NAMES:
         log.warning("ML model was trained on different features - retrain it. Layer 3 disabled.")
         return None
@@ -42,7 +45,14 @@ def probability(p: ParsedUrl) -> float | None:
     b = _load()
     if b is None:
         return None
-    return float(b["model"].predict_proba([url_features(p)])[0][1])
+    x = url_features(p)
+    score = b["baseline"]
+    for feature, threshold, left, right, value in b["trees"]:
+        i = 0
+        while left[i]:  # child 0 is the root, so 0 marks a leaf
+            i = left[i] if x[feature[i]] <= threshold[i] else right[i]
+        score += value[i]
+    return 1 / (1 + math.exp(-score))
 
 
 def ml_signal(prob: float | None) -> Signal | None:

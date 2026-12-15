@@ -1,4 +1,6 @@
-"""Trains layer 3 (the small URL model) and saves ml/model.joblib.
+"""Trains layer 3 (the small URL model) and saves ml/model.json.
+
+Needs the extra packages: pip install -r requirements-dev.txt
 
     python -m ml.train                         # seed data only
     python -m ml.train --data real_urls.csv    # add real data (CSV with columns: url,label  1=phishing 0=safe)
@@ -7,10 +9,10 @@ Holds out 20% for testing and prints precision, recall and false-positive rate. 
 real numbers in pitches - never made-up ones."""
 import argparse
 import csv
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-import joblib
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import confusion_matrix, precision_score, recall_score
 from sklearn.model_selection import train_test_split
@@ -19,6 +21,22 @@ from app.engine.features import FEATURE_NAMES, url_features
 from app.engine.urls import parse
 
 HERE = Path(__file__).resolve().parent
+
+
+def export(model) -> dict:
+    """The trained trees as plain lists (see app/engine/ml.py). Features never contain missing values."""
+    trees = []
+    for (predictor,) in model._predictors:
+        n = predictor.nodes
+        leaf = n["is_leaf"].astype(bool)
+        trees.append([
+            n["feature_idx"].tolist(),
+            [0.0 if is_leaf else t for t, is_leaf in zip(n["num_threshold"].tolist(), leaf)],
+            [0 if is_leaf else c for c, is_leaf in zip(n["left"].tolist(), leaf)],
+            [0 if is_leaf else c for c, is_leaf in zip(n["right"].tolist(), leaf)],
+            [v if is_leaf else 0.0 for v, is_leaf in zip(n["value"].tolist(), leaf)],
+        ])
+    return {"baseline": float(model._baseline_prediction.ravel()[0]), "trees": trees}
 
 
 def load(paths: list[Path]) -> tuple[list[list[float]], list[int], list[str]]:
@@ -59,13 +77,13 @@ def main() -> None:
         "test_size": len(y_te),
     }
     bundle = {
-        "model": model,
+        **export(model),
         "features": FEATURE_NAMES,
         "version": datetime.now(timezone.utc).strftime("%Y%m%d-%H%M"),
         "trained_on": sources,
         "metrics": metrics,
     }
-    joblib.dump(bundle, HERE / "model.joblib")
+    (HERE / "model.json").write_text(json.dumps(bundle, separators=(",", ":")), encoding="utf-8")
     print(f"Trained on {len(y)} URLs from {sources}")
     print(f"Test metrics: {metrics}")
     if sources == ["seed_urls.csv"]:

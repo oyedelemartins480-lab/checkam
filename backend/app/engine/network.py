@@ -46,7 +46,8 @@ class BlockedAddress(Exception):
 def _is_public(host: str) -> bool:
     try:
         infos = socket.getaddrinfo(host, None)
-    except socket.gaierror:
+    except (OSError, UnicodeError):
+        # Not only gaierror: Vercel reports names that don't exist as "OSError: Device or resource busy".
         return False
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
@@ -98,7 +99,7 @@ async def inspect(client: httpx.AsyncClient, url: str) -> PageInfo:
                 break
     except BlockedAddress as exc:
         info.error = f"blocked non-public address: {exc}"
-    except (httpx.HTTPError, ValueError, UnicodeError) as exc:
+    except (httpx.HTTPError, httpx.InvalidURL, LookupError, OSError, ValueError) as exc:
         info.error = type(exc).__name__
     info.final_url = current
     return info
@@ -117,12 +118,14 @@ async def domain_age_days(client: httpx.AsyncClient, domain: str) -> int | None:
     try:
         r = await client.get(f"https://rdap.org/domain/{domain}", timeout=3.0, follow_redirects=True)
         if r.status_code == 200:
-            for ev in r.json().get("events", []):
+            for ev in r.json().get("events") or []:
                 if ev.get("eventAction") == "registration":
                     created = datetime.fromisoformat(ev["eventDate"].replace("Z", "+00:00"))
+                    if created.tzinfo is None:
+                        created = created.replace(tzinfo=timezone.utc)
                     age = (datetime.now(timezone.utc) - created).days
                     break
-    except (httpx.HTTPError, ValueError, KeyError) as exc:
+    except (httpx.HTTPError, httpx.InvalidURL, AttributeError, OSError, TypeError, ValueError, KeyError) as exc:
         log.info("RDAP lookup failed for %s: %s", domain, exc)
     if len(_age_cache) > 10_000:
         _age_cache.clear()
