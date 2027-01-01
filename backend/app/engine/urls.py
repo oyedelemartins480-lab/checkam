@@ -54,6 +54,10 @@ def extract_urls(text: str, limit: int = 10) -> list[str]:
             ext = _extract(candidate.split("/")[0])
             if not ext.suffix:
                 continue
+        try:
+            normalise(candidate)
+        except ValueError:
+            continue  # looks like a link but can't be one, e.g. "http://[abc/"
         if candidate not in found:
             found.append(candidate)
         if len(found) >= limit:
@@ -67,7 +71,11 @@ def normalise(raw: str) -> str:
         raw = "http://" + raw
     parts = urlsplit(raw)
     host = (parts.hostname or "").lower().rstrip(".")
-    netloc = host + (f":{parts.port}" if parts.port else "")
+    try:
+        port = parts.port
+    except ValueError:  # ":99999" or ":abc": drop it and still check the website
+        port = None
+    netloc = host + (f":{port}" if port else "")
     return urlunsplit((parts.scheme.lower(), netloc, parts.path or "/", parts.query, ""))
 
 
